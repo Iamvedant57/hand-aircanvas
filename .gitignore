@@ -1,0 +1,6 @@
+node_modules/
+certs/
+.env
+.DS_Store
+*.pem
+npm-debug.log*

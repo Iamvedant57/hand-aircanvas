@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hand AirCanvas</title>
+  <link rel="stylesheet" href="/css/canvas.css" />
+  <!-- Socket.IO CDN -->
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+  <!-- ═══ STATUS OVERLAY ═══ -->
+  <div id="status-overlay" class="status-overlay">
+    <div class="status-card">
+      <div class="status-icon">✋</div>
+      <h1 class="status-title">Hand AirCanvas</h1>
+      <p class="status-subtitle">Waiting for phone controller…</p>
+      <p class="status-hint">Open <strong>/controller</strong> on your phone to start drawing</p>
+      <div class="status-indicator">
+        <span class="dot pulse"></span>
+        <span class="status-text" id="connection-status">Connecting…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN CANVAS ═══ -->
+  <canvas id="air-canvas"></canvas>
+
+  <!-- ═══ CURSOR DOT ═══ -->
+  <div id="cursor-dot"></div>
+
+  <!-- ═══ GESTURE TOAST ═══ -->
+  <div id="gesture-toast"></div>
+
+  <!-- ═══ FLOATING TOOLBAR ═══ -->
+  <div id="toolbar" class="toolbar" title="Drag to move">
+
+    <!-- Color Picker -->
+    <div class="tool-group">
+      <label class="tool-label">Color</label>
+      <div class="color-swatches">
+        <button class="swatch active" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+        <button class="swatch" data-color="#ff4444" style="background:#ff4444" title="Red"></button>
+        <button class="swatch" data-color="#44aaff" style="background:#44aaff" title="Blue"></button>
+        <button class="swatch" data-color="#44ff88" style="background:#44ff88" title="Green"></button>
+        <button class="swatch" data-color="#ffcc00" style="background:#ffcc00" title="Yellow"></button>
+        <button class="swatch" data-color="#ff88ff" style="background:#ff88ff" title="Pink"></button>
+        <input type="color" id="color-picker" class="color-input" value="#ffffff" title="Custom color" />
+      </div>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <!-- Brush Size -->
+    <div class="tool-group">
+      <label class="tool-label">Size <span id="size-value">6</span>px</label>
+      <input type="range" id="brush-size" class="slider" min="1" max="60" value="6" />
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <!-- Brush Smoothing -->
+    <div class="tool-group">
+      <label class="tool-label">Smooth <span id="smooth-value">8</span></label>
+      <input type="range" id="brush-smooth" class="slider" min="1" max="20" value="8" />
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <!-- Tools -->
+    <div class="tool-group">
+      <label class="tool-label">Tools</label>
+      <div class="tool-buttons">
+        <button id="btn-pen" class="tool-btn active" title="Pen (Draw)">
+          <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+        </button>
+        <button id="btn-eraser" class="tool-btn" title="Eraser (Thumb+Middle)">
+          <svg viewBox="0 0 24 24"><path d="M16.24 3.56l4.24 4.24-1.41 1.41-4.24-4.24 1.41-1.41zm-8.51 13.88l-3.89-3.89 9.19-9.19 3.89 3.89-9.19 9.19zM4 19h16v2H4z"/></svg>
+        </button>
+        <button id="btn-undo" class="tool-btn" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+        </button>
+        <button id="btn-redo" class="tool-btn" title="Redo (Ctrl+Y)">
+          <svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 9 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16a8.002 8.002 0 0 1 7.6-5.5c1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>
+        </button>
+        <button id="btn-clear" class="tool-btn" title="Clear Canvas (Delete)">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
+        <button id="btn-save" class="tool-btn" title="Save PNG (S)">
+          <svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></svg>
+        </button>
+        <button id="btn-fullscreen" class="tool-btn" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar drag handle -->
+    <div id="toolbar-handle" class="toolbar-handle" title="Drag toolbar">⠿</div>
+  </div>
+
+  <!-- ═══ KEYBOARD SHORTCUTS HINT ═══ -->
+  <div id="shortcuts-hint" class="shortcuts-hint">
+    <kbd>Ctrl+Z</kbd> Undo &nbsp;
+    <kbd>Ctrl+Y</kbd> Redo &nbsp;
+    <kbd>Del</kbd> Clear &nbsp;
+    <kbd>S</kbd> Save &nbsp;
+    <kbd>F</kbd> Fullscreen
+  </div>
+
+  <!-- ═══ SCRIPTS ═══ -->
+  <script src="/js/canvas-socket.js"></script>
+  <script src="/js/canvas-draw.js"></script>
+  <script src="/js/canvas-gestures.js"></script>
+  <script src="/js/canvas-ui.js"></script>
+  <script src="/js/canvas-main.js"></script>
+
+</body>
+</html>

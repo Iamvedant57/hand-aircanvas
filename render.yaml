@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hand-aircanvas
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        generateValue: false
+        value: 10000

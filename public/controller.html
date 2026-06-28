@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>AirCanvas Controller</title>
+  <link rel="stylesheet" href="/css/controller.css" />
+
+  <!-- MediaPipe Hands via CDN (same pattern as HandBridge) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <!-- Socket.IO -->
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+  <!-- ═══ STATUS BAR ═══ -->
+  <div id="status-bar" class="status-bar">
+    <div class="status-left">
+      <span class="brand">✋ AirCanvas</span>
+    </div>
+    <div class="status-right">
+      <span id="ws-badge" class="badge badge--disconnected">No Signal</span>
+      <span id="fps-badge" class="badge badge--neutral">0 FPS</span>
+    </div>
+  </div>
+
+  <!-- ═══ VIDEO PREVIEW ═══ -->
+  <div class="camera-container">
+    <video id="video" class="camera-video" autoplay playsinline muted></video>
+    <canvas id="overlay" class="camera-overlay"></canvas>
+
+    <!-- Gesture label overlay -->
+    <div id="gesture-label" class="gesture-label">
+      <span id="gesture-text">—</span>
+    </div>
+
+    <!-- Landmark debug panel -->
+    <div id="debug-panel" class="debug-panel">
+      <div class="debug-row"><span class="debug-key">Mode</span><span id="dbg-mode" class="debug-val">idle</span></div>
+      <div class="debug-row"><span class="debug-key">Gesture</span><span id="dbg-gesture" class="debug-val">—</span></div>
+      <div class="debug-row"><span class="debug-key">Pinch</span><span id="dbg-pinch" class="debug-val">—</span></div>
+      <div class="debug-row"><span class="debug-key">Hands</span><span id="dbg-hands" class="debug-val">0</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ GESTURE GUIDE ═══ -->
+  <div class="gesture-guide">
+    <h2 class="guide-title">Gesture Controls</h2>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <span class="guide-icon">🤏</span>
+        <span class="guide-desc">Pinch Index<br/><small>Draw</small></span>
+      </div>
+      <div class="guide-item">
+        <span class="guide-icon">✌️</span>
+        <span class="guide-desc">Thumb+Middle<br/><small>Eraser</small></span>
+      </div>
+      <div class="guide-item">
+        <span class="guide-icon">✊</span>
+        <span class="guide-desc">Fist<br/><small>Clear All</small></span>
+      </div>
+      <div class="guide-item">
+        <span class="guide-icon">🖐</span>
+        <span class="guide-desc">Open Palm<br/><small>Pause</small></span>
+      </div>
+      <div class="guide-item">
+        <span class="guide-icon">🙌</span>
+        <span class="guide-desc">Two Palms<br/><small>Save PNG</small></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CONTROLS ═══ -->
+  <div class="controls">
+    <button id="btn-start" class="ctrl-btn ctrl-btn--primary">
+      Start Camera
+    </button>
+    <button id="btn-flip" class="ctrl-btn">
+      Flip Camera
+    </button>
+    <button id="btn-debug" class="ctrl-btn">
+      Debug
+    </button>
+  </div>
+
+  <!-- ═══ SCRIPTS ═══ -->
+  <script src="/js/controller-socket.js"></script>
+  <script src="/js/controller-gestures.js"></script>
+  <script src="/js/controller-main.js"></script>
+
+</body>
+</html>
