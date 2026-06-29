@@ -675,9 +675,9 @@
     }
 
     /* ── Draw skeleton (on smoothed landmarks) ───────────────────────────── */
-    handsData.forEach((h, i) => {
-      const g = i === 0 ? confirmedGesture : classifyGesture(h.landmarks, false, false).gesture;
-      drawSkeleton(h.landmarks, g, w, h);
+    handsData.forEach((hand, i) => {
+      const g = i === 0 ? confirmedGesture : classifyGesture(hand.landmarks, false, false).gesture;
+      drawSkeleton(hand.landmarks, g, w, h);
     });
 
     /* ── Update last-good state ──────────────────────────────────────────── */
